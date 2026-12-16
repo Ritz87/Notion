@@ -41,6 +41,12 @@
 
   html, body { min-height: 100%; }
 
+  /* 노션 임베드(iframe)가 아니라 브라우저로 직접 열었을 때만 페이지 배경을 칠한다.
+     임베드 안에서는 배경이 투명해야 노션 페이지 배경이 비친다. */
+  :root.standalone { background: #ffffff; }
+  :root.standalone[data-theme="dark"] { background: #191919; }
+  :root.standalone body { padding: clamp(16px, 5vh, 48px) 0; }
+
   body {
     margin: 0;
     padding: 0;
@@ -216,6 +222,13 @@
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
   }
   applyTheme();
+
+  // 임베드가 아닌 직접 방문일 때만 캔버스 배경을 칠한다
+  try {
+    if (window.self === window.top) root.classList.add('standalone');
+  } catch (e) {
+    root.classList.add('standalone'); // cross-origin 부모면 임베드로 본다
+  }
   if (mq) {
     if (mq.addEventListener) mq.addEventListener('change', applyTheme);
     else if (mq.addListener) mq.addListener(applyTheme);
