@@ -319,17 +319,26 @@
     var m = Math.floor((ms % 3600000) / 60000);
     var s = Math.floor((ms % 60000) / 1000);
 
-    elDays.textContent = (elapsed ? '+' : '') + d;
+    elDays.textContent = (elapsed && d > 0 ? '+' : '') + d;
     elHours.textContent = pad(h);
     elMinutes.textContent = pad(m);
     elSeconds.textContent = pad(s);
 
     elTileDays.classList.toggle('long', String(d).length >= 3);
-    elBox.classList.toggle('is-elapsed', elapsed);
 
-    var isDday = !elapsed && sameDay(new Date(nowMs), target);
-    elChip.hidden = !isDday;
-    if (isDday) elChip.textContent = 'D-DAY';
+    // 목표 당일은 D-DAY, 지난 뒤에는 D+n. 당일에는 강조색을 유지한다.
+    var isToday = sameDay(new Date(nowMs), target);
+    elBox.classList.toggle('is-elapsed', elapsed && !isToday);
+
+    if (isToday) {
+      elChip.hidden = false;
+      elChip.textContent = 'D-DAY';
+    } else if (elapsed && d > 0) {
+      elChip.hidden = false;
+      elChip.textContent = 'D+' + d;
+    } else {
+      elChip.hidden = true;
+    }
 
     elSub.textContent = fmtDate(target) + (elapsed ? ' 경과' : ' 까지');
   }
